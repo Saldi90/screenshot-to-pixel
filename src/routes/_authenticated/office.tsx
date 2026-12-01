@@ -1,14 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, ArrowUpRight, Clock3, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AgentAvatar } from "@/components/gds/agent-avatar";
-import { EmptyState, PageHeader } from "@/components/gds/page-header";
+import { PageHeader } from "@/components/gds/page-header";
 import { StatusBadge } from "@/components/gds/status-badge";
 import { agentsQuery, departmentsQuery, heartbeatsQuery, logsQuery, settingsQuery, tasksQuery } from "@/lib/gds/queries";
 import { AGENT_STATUS_LABEL } from "@/lib/gds/constants";
-import { displayAgentStatus } from "@/lib/gds/logic";
 import { timeAgo } from "@/lib/gds/format";
 import { pageHead } from "@/lib/gds/head";
 import officeImage from "@/assets/gds-office.jpg";
@@ -65,25 +63,7 @@ function VirtualOffice() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const taskById = useMemo(() => new Map(tasks.map((task) => [task.id, task] as const)), [tasks]);
-  const activeAgents = agents.filter((agent) => isMoving(agent, settings.emergency_stop));
-  const activeAccounts = agents.filter((agent) => agent.is_active).length;
-  const queuedTasks = tasks.filter((task) => task.status === "QUEUED").length;
-  const reviewTasks = tasks.filter((task) => task.status === "IN_REVIEW").length;
-  const latestCron = heartbeats.find((beat) => beat.source === "cron");
-  const departmentIds = new Set(departments.map((department) => department.id));
-  const unassignedAgents = agents.filter((agent) => !agent.department_id || !departmentIds.has(agent.department_id));
-  const rooms = [
-    ...departments.map((department) => ({
-      id: department.id,
-      name: department.name,
-      description: department.description,
-      members: agents.filter((agent) => agent.department_id === department.id),
-    })),
-    ...(unassignedAgents.length > 0
-      ? [{ id: "unassigned", name: "Belum ditempatkan", description: null, members: unassignedAgents }]
-      : []),
-  ];
+
 
   const witaTime = now
     ? new Intl.DateTimeFormat("id-ID", {
@@ -143,12 +123,7 @@ function VirtualOffice() {
 
       <VirtualOfficeScene departments={departments} agents={agents} tasks={tasks} emergencyStop={settings.emergency_stop} />
 
-      <section aria-label="Ringkasan kantor" className="grid grid-cols-2 divide-x divide-y border-y sm:grid-cols-4 sm:divide-y-0">
-        <Metric label="Jumlah staf" value={agents.length} hint={`${activeAccounts} akun staf aktif`} />
-        <Metric label="Sedang bekerja" value={activeAgents.length} hint="Status kerja aktual" />
-        <Metric label="Antrean tugas" value={queuedTasks} hint="Menunggu giliran" />
-        <Metric label="Menunggu tinjauan" value={reviewTasks} hint="Status tinjauan QC" />
-      </section>
+
 
       {settings.emergency_stop || settings.worker_paused_reason ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-l-2 border-warning px-3 py-2 text-sm">
@@ -157,131 +132,46 @@ function VirtualOffice() {
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
-        <section aria-labelledby="office-floor-title" className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b pb-3">
-            <div>
-              <h2 id="office-floor-title" className="text-lg font-semibold">Lantai kerja</h2>
-              <p className="text-sm text-muted-foreground">{departments.length} departemen · {agents.length} posisi staf</p>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/employees">Semua staf <ArrowUpRight /></Link>
-            </Button>
+      <section aria-label="Aktivitas dan status worker" className="mt-7 grid gap-6 rounded-xl border bg-card/70 p-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(16rem,.5fr)]">
+        <div>
+          <div className="mb-3 flex items-center gap-2 border-b pb-3">
+            <Activity className="size-4 text-primary" />
+            <h2 className="font-semibold">Aktivitas terbaru</h2>
           </div>
-
-          {rooms.length === 0 ? (
-            <EmptyState title="Belum ada ruang kerja" description="Struktur departemen dan staf belum tersedia." />
+          {logs.length === 0 ? (
+            <p className="py-3 text-sm text-muted-foreground">Belum ada aktivitas yang tercatat.</p>
           ) : (
-            <div>
-              {rooms.map((room) => {
-                const roomMoving = room.members.filter((agent) => isMoving(agent, settings.emergency_stop)).length;
-                return (
-                  <section key={room.id} aria-label={`Departemen ${room.name}`} className="border-b py-5 first:pt-0 last:border-b-0">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold">{room.name}</h3>
-                        {room.description ? <p className="mt-0.5 text-xs text-muted-foreground">{room.description}</p> : null}
-                      </div>
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                        {room.members.length} staf · {roomMoving} bergerak
-                      </span>
-                    </div>
-                    {room.members.length === 0 ? (
-                      <p className="py-2 text-sm text-muted-foreground">Belum ada staf di departemen ini.</p>
-                    ) : (
-                      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-                        {room.members.map((agent) => {
-                          const status = displayAgentStatus(agent, settings.emergency_stop);
-                          const moving = isMoving(agent, settings.emergency_stop);
-                          const task = agent.current_task_id ? taskById.get(agent.current_task_id) : undefined;
-                          const motion = moving ? `office-worker--${motionKind(agent.status)}` : "office-worker--idle";
-                          return (
-                            <Button
-                              key={agent.id}
-                              asChild
-                              variant="ghost"
-                              className={`office-worker ${motion} h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-md border px-3 py-3 text-left ${
-                                moving ? "border-primary/40 bg-primary/5" : "border-border bg-card/80"
-                              }`}
-                            >
-                              <Link to="/employees/$agentId" params={{ agentId: agent.id }} aria-label={`Buka profil ${agent.name}`}>
-                                <span className="office-avatar-motion shrink-0">
-                                  <AgentAvatar name={agent.name} active={agent.is_active} size="md" />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-semibold">{agent.name}</span>
-                                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{task?.title ?? agent.title}</span>
-                                </span>
-                                <StatusBadge status={status} label={AGENT_STATUS_LABEL[status] ?? status} className="ml-auto" />
-                              </Link>
-                            </Button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
+            <ol className="divide-y">
+              {logs.slice(0, 6).map((log) => (
+                <li key={log.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2.5">
+                  <p className="min-w-0 text-sm leading-5">
+                    <span className="font-medium">{log.actor}</span>
+                    <span className="text-muted-foreground"> · {log.action}</span>
+                  </p>
+                  <time className="whitespace-nowrap pt-0.5 text-xs text-muted-foreground" dateTime={log.created_at}>{timeAgo(log.created_at)}</time>
+                </li>
+              ))}
+            </ol>
           )}
-        </section>
-
-        <aside className="min-w-0 border-t pt-5 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-          <section aria-labelledby="office-activity-title">
-            <div className="mb-4 flex items-center gap-2 border-b pb-3">
-              <Activity className="size-4 text-primary" />
-              <h2 id="office-activity-title" className="font-semibold">Aktivitas tercatat</h2>
+          <Button asChild variant="outline" size="sm" className="mt-3"><Link to="/logs">Log sistem <ArrowUpRight /></Link></Button>
+        </div>
+        <aside className="border-t pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+          <div className="mb-3 flex items-center gap-2">
+            <UsersRound className="size-4 text-primary" />
+            <h2 className="font-semibold">Pemeriksaan worker</h2>
+          </div>
+          {settings.emergency_stop ? (
+            <StatusBadge status="PAUSED" label="Emergency Stop aktif" />
+          ) : latestCron ? (
+            <div className="space-y-2">
+              <StatusBadge status={latestCron.status} label={latestCron.note ?? latestCron.status} />
+              <p className="text-xs text-muted-foreground">Terakhir diperiksa {timeAgo(latestCron.started_at)} · {latestCron.steps_processed} langkah</p>
             </div>
-            {logs.length === 0 ? (
-              <p className="py-4 text-sm text-muted-foreground">Belum ada aktivitas yang tercatat.</p>
-            ) : (
-              <ol className="divide-y">
-                {logs.slice(0, 10).map((log) => (
-                  <li key={log.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
-                    <p className="min-w-0 text-sm leading-5">
-                      <span className="font-medium">{log.actor}</span>
-                      <span className="text-muted-foreground"> · {log.action}</span>
-                    </p>
-                    <time className="whitespace-nowrap pt-0.5 text-xs text-muted-foreground" dateTime={log.created_at}>
-                      {timeAgo(log.created_at)}
-                    </time>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <Button asChild variant="outline" size="sm" className="mt-3">
-              <Link to="/logs">Log sistem <ArrowUpRight /></Link>
-            </Button>
-          </section>
-
-          <section aria-labelledby="office-worker-title" className="mt-8 border-t pt-5">
-            <div className="mb-3 flex items-center gap-2">
-              <UsersRound className="size-4 text-primary" />
-              <h2 id="office-worker-title" className="font-semibold">Pemeriksaan worker</h2>
-            </div>
-            {settings.emergency_stop ? (
-              <StatusBadge status="PAUSED" label="Emergency Stop aktif" />
-            ) : latestCron ? (
-              <div className="space-y-2">
-                <StatusBadge status={latestCron.status} label={latestCron.note ?? latestCron.status} />
-                <p className="text-xs text-muted-foreground">Terakhir diperiksa {timeAgo(latestCron.started_at)} · {latestCron.steps_processed} langkah</p>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">Belum ada pemeriksaan worker yang tercatat.</p>
-            )}
-          </section>
+          ) : (
+            <p className="text-sm text-muted-foreground">Belum ada pemeriksaan worker yang tercatat.</p>
+          )}
         </aside>
-      </div>
-    </div>
+      </section>
   );
 }
 
-function Metric({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return (
-    <div className="min-w-0 px-3 py-4 first:pl-0 sm:px-5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
-      <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>
-    </div>
-  );
-}
