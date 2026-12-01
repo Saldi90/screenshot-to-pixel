@@ -12,13 +12,13 @@
 .office-immersive-live strong { color: #31265f; font-size: 1rem; }
 .office-immersive-live svg { width: 1rem; height: 1rem; color: #7750cf; }
 .office-immersive-divider { width: 1px; height: 1.2rem; margin: 0 .25rem; background: #e7dff2; }
-.office-immersive-stage { position: relative; isolation: isolate; min-height: 720px; overflow: hidden; background: linear-gradient(180deg,#e8f2ff 0%,#f5eaff 34%,#f9e8dc 100%); }
+.office-immersive-stage { position: relative; isolation: isolate; min-height: 760px; overflow: hidden; background: linear-gradient(180deg,#e8f2ff 0%,#f5eaff 34%,#f9e8dc 100%); }
 .office-immersive-sky { position: absolute; z-index: -3; inset: 0 0 auto; height: 34%; overflow: hidden; background: linear-gradient(110deg,#e9f4ff,#f4eaff 50%,#fff0e8); }
 .office-immersive-window { position: absolute; inset: 0 0 0 26%; display: grid; grid-template-columns: repeat(4,1fr); border-left: 10px solid #b8b2d1; border-right: 10px solid #b8b2d1; background: linear-gradient(145deg,#b7ddf5,#f5f7ff 45%,#b7d5ec); box-shadow: inset 0 0 0 4px #ffffffaa; }
 .office-immersive-window span { border-left: 7px solid #c5bfd9; background: linear-gradient(150deg,#c9e7fa,#f4f7ff 55%,#b9d5ed); }
 .office-immersive-window span:nth-child(2n) { background: linear-gradient(150deg,#b8dff3,#f7f3ff 60%,#d2e2f4); }
 .office-immersive-sunlight { position: absolute; top: -3rem; right: 7%; width: 34rem; height: 22rem; background: #fff6c9; filter: blur(65px); opacity: .65; animation: studio-sunlight 18s ease-in-out infinite alternate; }
-.office-immersive-floor { position: absolute; inset: 22% 0 0; padding: 1.1rem 1.1rem 1.5rem; background: linear-gradient(145deg,#f9f2ff 0%,#fff2e7 48%,#eee8ff 100%); clip-path: polygon(0 0,100% 0,100% 93%,50% 100%,0 93%); box-shadow: inset 0 10px 0 #ffffffb0; }
+.office-immersive-floor { position: relative; margin-top: 10.5rem; padding: 1.1rem 1.1rem 2rem; background: linear-gradient(145deg,#f9f2ff 0%,#fff2e7 48%,#eee8ff 100%); clip-path: polygon(0 0,100% 0,100% 97%,50% 100%,0 97%); box-shadow: inset 0 10px 0 #ffffffb0; }
 .office-immersive-floor-grid { position: absolute; z-index: -1; inset: -20% -5% 0; opacity: .65; background-image: linear-gradient(#a48ac51a 1px,transparent 1px),linear-gradient(90deg,#a48ac51a 1px,transparent 1px); background-size: 62px 62px; transform: perspective(720px) rotateX(35deg) scale(1.2); transform-origin: center top; animation: studio-floor-drift 28s linear infinite; }
 .office-immersive-scene-label { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .9rem; }
 .office-immersive-scene-label span { display: inline-flex; align-items: center; gap: .45rem; color: #7444c6; font-size: .7rem; font-weight: 900; letter-spacing: .08em; }
