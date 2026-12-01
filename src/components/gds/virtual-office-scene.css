@@ -36,8 +36,8 @@
 .office-live-filters button { border-radius: 999px; padding: .35rem .7rem; color: var(--muted-foreground); font-size: .7rem; font-weight: 700; transition: background .2s, color .2s; }
 .office-live-filters button.is-selected { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px color-mix(in oklab, var(--foreground) 12%, transparent); }
 .office-live-canvas { position: relative; isolation: isolate; padding: 1rem; overflow: hidden; background: var(--muted); }
-.office-live-backdrop { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .24; filter: saturate(.7); }
-.office-live-backdrop-wash { position: absolute; z-index: -1; inset: 0; background: linear-gradient(145deg, color-mix(in oklab, var(--background) 95%, transparent), color-mix(in oklab, var(--background) 82%, transparent) 55%, color-mix(in oklab, var(--primary) 8%, transparent)); }
+.office-live-backdrop { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .36; filter: saturate(.9); }
+.office-live-backdrop-wash { position: absolute; z-index: -1; inset: 0; background: linear-gradient(145deg, color-mix(in oklab, var(--background) 78%, transparent), color-mix(in oklab, var(--background) 62%, transparent) 55%, color-mix(in oklab, var(--primary) 7%, transparent)); }
 .office-live-canvas-top, .office-live-canvas-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; color: var(--muted-foreground); font-size: .68rem; }
 .office-live-canvas-top span, .office-live-canvas-footer span { display: inline-flex; align-items: center; gap: .35rem; }
 .office-live-room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .85rem 0; }
@@ -97,8 +97,29 @@
   .office-live-summary { padding: .45rem .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .office-live-room, .office-live-room-light, .office-live-worker--active .office-live-avatar,
+  .office-live-room, .office-live-room-light, .office-live-ambient-glow, .office-live-ambient-beam, .office-live-ambient-dust, .office-live-worker--still .office-live-avatar, .office-live-worker--still .office-live-screen-glow, .office-live-worker--active .office-live-avatar,
   .office-live-worker--active .office-live-arms, .office-live-worker--active .office-live-typing {
     animation: none !important;
   }
 }
+
+/* Persistent room ambience: this layer is independent from agent activity. */
+.office-live-ambience { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.office-live-ambient-glow { position: absolute; width: 26rem; height: 26rem; border-radius: 50%; filter: blur(65px); opacity: .18; }
+.office-live-ambient-glow--left { left: -12rem; top: 8%; background: var(--primary); animation: office-ambient-drift 18s ease-in-out infinite alternate; }
+.office-live-ambient-glow--right { right: -13rem; bottom: -18%; background: #8b5cf6; opacity: .14; animation: office-ambient-drift 22s ease-in-out infinite alternate-reverse; }
+.office-live-ambient-beam { position: absolute; top: -25%; bottom: -25%; left: 35%; width: 16%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 5%, transparent), transparent); opacity: .45; animation: office-ambient-beam 16s ease-in-out infinite; }
+.office-live-ambient-dust { position: absolute; width: .22rem; height: .22rem; border-radius: 50%; background: color-mix(in oklab, var(--primary) 65%, white); box-shadow: 0 0 14px color-mix(in oklab, var(--primary) 45%, transparent); opacity: .25; }
+.office-live-ambient-dust--one { left: 22%; bottom: 14%; animation: office-ambient-float 12s ease-in-out infinite; }
+.office-live-ambient-dust--two { right: 28%; top: 22%; animation: office-ambient-float 15s ease-in-out infinite reverse; }
+.office-live-worker--still .office-live-avatar { animation: office-worker-idle-breath 4.8s ease-in-out infinite; animation-delay: var(--worker-delay, 0ms); }
+.office-live-worker--still .office-live-screen-glow { animation: office-screen-standby 5.5s ease-in-out infinite; }
+.office-live-worker--still .office-live-monitor { box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 7%, transparent); }
+.office-live-worker--still .office-live-typing { opacity: .08; }
+.office-live-worker--still .office-live-arms { opacity: .45; }
+.office-live-room:not(:has(.office-live-worker--active)) .office-live-room-light { opacity: .5; box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 8%, transparent); }
+@keyframes office-ambient-drift { from { transform: translate3d(0, -1rem, 0) scale(.96); } to { transform: translate3d(2rem, 1.5rem, 0) scale(1.08); } }
+@keyframes office-ambient-beam { 0%, 100% { opacity: .18; transform: skewX(-18deg) translateX(-12%); } 50% { opacity: .55; transform: skewX(-18deg) translateX(22%); } }
+@keyframes office-ambient-float { 0%, 100% { transform: translateY(0); opacity: .15; } 50% { transform: translateY(-1.4rem); opacity: .45; } }
+@keyframes office-worker-idle-breath { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1px) scale(1.012); } }
+@keyframes office-screen-standby { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
