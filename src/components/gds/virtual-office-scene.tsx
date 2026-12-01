@@ -97,7 +97,7 @@ export function VirtualOfficeScene({
                 </div>
                 {room.description ? <p className="office-studio-zone-description">{room.description}</p> : null}
                 <div className="office-studio-desks">
-                  {roomMembers.length === 0 ? <p className="office-studio-zone-empty">{filter === "active" ? "Menunggu tugas baru" : "Belum ada staf di area ini"}</p> : roomMembers.slice(0, 8).map((agent, agentIndex) => {
+                  {roomMembers.length === 0 ? <p className="office-studio-zone-empty">{filter === "active" ? "Menunggu tugas baru" : "Belum ada staf di area ini"}</p> : roomMembers.map((agent, agentIndex) => {
                     const moving = isMoving(agent);
                     const kind = agent.status === "IN_MEETING" ? "meeting" : ["PLANNING", "REVIEWING", "REVISING"].includes(agent.status) ? "think" : "work";
                     const task = agent.current_task_id ? taskById.get(agent.current_task_id) : undefined;
