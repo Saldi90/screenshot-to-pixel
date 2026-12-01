@@ -12,6 +12,7 @@ import { displayAgentStatus } from "@/lib/gds/logic";
 import { timeAgo } from "@/lib/gds/format";
 import { pageHead } from "@/lib/gds/head";
 import officeImage from "@/assets/gds-office.jpg";
+import { VirtualOfficeScene } from "@/components/gds/virtual-office-scene";
 
 const MOVING_STATUSES = new Set([
   "PLANNING",
@@ -139,6 +140,8 @@ function VirtualOffice() {
           </div>
         </div>
       </section>
+
+      <VirtualOfficeScene departments={departments} agents={agents} tasks={tasks} emergencyStop={settings.emergency_stop} />
 
       <section aria-label="Ringkasan kantor" className="grid grid-cols-2 divide-x divide-y border-y sm:grid-cols-4 sm:divide-y-0">
         <Metric label="Jumlah staf" value={agents.length} hint={`${activeAccounts} akun staf aktif`} />
