@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Activity, ArrowUpRight, Clock3, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AgentAvatar } from "@/components/gds/agent-avatar";
 import { PageHeader } from "@/components/gds/page-header";
 import { StatusBadge } from "@/components/gds/status-badge";
 import { agentsQuery, departmentsQuery, heartbeatsQuery, logsQuery, settingsQuery, tasksQuery } from "@/lib/gds/queries";
@@ -54,6 +55,8 @@ function VirtualOffice() {
   const { data: settings } = useSuspenseQuery(settingsQuery());
   const { data: heartbeats } = useSuspenseQuery(heartbeatsQuery());
   const { data: logs } = useSuspenseQuery(logsQuery());
+  const activeAgents = agents.filter((agent) => isMoving(agent, settings.emergency_stop));
+  const latestCron = heartbeats.find((beat) => beat.source === "cron");
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
