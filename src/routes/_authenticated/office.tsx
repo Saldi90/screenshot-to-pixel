@@ -134,7 +134,7 @@ function VirtualOffice() {
               <p className="text-sm text-foreground">
                 {activeAgents.length > 0
                   ? `${activeAgents.length} aktivitas kerja tercatat sekarang`
-                  : "Tidak ada aktivitas kerja aktif saat ini"}
+                  : "Kantor tetap dalam mode standby — suasana kerja tetap berjalan meski staf sedang idle"}
               </p>
             </div>
           </div>
