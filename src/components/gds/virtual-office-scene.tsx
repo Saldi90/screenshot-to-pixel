@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import { Activity, Coffee, Monitor, UsersRound, Video, BriefcaseBusiness, Sparkles, CalendarDays, CheckCircle2, Zap } from "lucide-react";
+import { Activity, Coffee, Monitor, UsersRound, Video, BriefcaseBusiness, Sparkles, CalendarDays, CheckCircle2, Zap, Armchair, Leaf, PanelsTopLeft } from "lucide-react";
 import { AgentAvatar } from "@/components/gds/agent-avatar";
 import "./virtual-office-scene.css";
 
@@ -27,8 +27,7 @@ const STATUS_LABEL: Record<string, string> = {
   WAITING_FOR_APPROVAL: "Menunggu persetujuan", BLOCKED: "Terblokir",
   COMPLETED: "Selesai", PAUSED: "Dijeda", ERROR: "Error", OFFLINE: "Offline",
 };
-
-const DEPARTMENT_COLORS = ["violet", "blue", "orange", "pink", "teal", "amber", "indigo", "green"];
+const ROOM_COLORS = ["violet", "blue", "orange", "pink", "teal", "amber", "indigo", "green"];
 
 export function VirtualOfficeScene({
   departments,
@@ -50,7 +49,7 @@ export function VirtualOfficeScene({
       ...department,
       members: agents.filter((agent) => agent.department_id === department.id),
     })),
-    ...(unassigned.length ? [{ id: "unassigned", name: "Area Kolaborasi", description: "Ruang bersama tim", members: unassigned }] : []),
+    ...(unassigned.length ? [{ id: "unassigned", name: "Studio Kolaborasi", description: "Ruang kerja lintas tim", members: unassigned }] : []),
   ];
   const isMoving = (agent: OfficeAgent) => agent.is_active && !emergencyStop && ACTIVE_STATUSES.has(agent.status);
   const movingCount = agents.filter(isMoving).length;
@@ -60,82 +59,92 @@ export function VirtualOfficeScene({
   const shownCount = agents.filter((agent) => filter === "all" || (filter === "active" ? isMoving(agent) : !isMoving(agent))).length;
 
   return (
-    <section className="office-live-panel office-studio-panel" aria-labelledby="office-live-title">
-      <header className="office-studio-topbar">
+    <section className="office-live-panel office-studio-panel office-immersive" aria-labelledby="office-live-title">
+      <header className="office-immersive-header">
         <div className="office-studio-brand">
           <span className="office-studio-logo">G</span>
-          <div><strong>Gesit Visual Studio</strong><span>Virtual Office AI</span></div>
+          <div><strong>Gesit Digital Studio</strong><span>One Vision. One Command. Infinite Creativity.</span></div>
         </div>
-        <p className="office-studio-tagline">Studio kreatif digital berbasis AI untuk desain, video,<br className="hidden sm:block" /> dan solusi visual bisnis.</p>
-        <div className="office-studio-status">
+        <div className="office-immersive-live">
           <span className={movingCount ? "is-live" : "is-standby"} />
-          {movingCount ? "Kantor Aktif" : "Kantor Standby"}
-          <span className="office-studio-status-count"><UsersRound /> {agents.length} Orang</span>
+          <strong>{movingCount}</strong> staf bekerja
+          <span className="office-immersive-divider" />
+          <UsersRound /> {agents.length} anggota
         </div>
       </header>
 
-      <div className="office-studio-floor">
-        <div className="office-studio-floor-grid" aria-hidden="true" />
-        <div className="office-studio-floor-decoration office-studio-floor-decoration--one" aria-hidden="true" />
-        <div className="office-studio-floor-decoration office-studio-floor-decoration--two" aria-hidden="true" />
-        <div className="office-studio-floor-head">
-          <span className="office-studio-floor-title"><Sparkles /> Gesit Digital Studio</span>
-          <div className="office-studio-live-counter"><span className={movingCount ? "is-live" : "is-standby"} />{movingCount} staf sedang bekerja</div>
+      <div className="office-immersive-stage">
+        <div className="office-immersive-sky" aria-hidden="true">
+          <div className="office-immersive-window"><span /><span /><span /><span /></div>
+          <div className="office-immersive-sunlight" />
         </div>
-        <div className="office-studio-floor-rooms">
-          {rooms.map((room, roomIndex) => {
-            const roomMembers = room.members.filter((agent) => filter === "all" || (filter === "active" ? isMoving(agent) : !isMoving(agent)));
-            const roomActive = room.members.filter(isMoving).length;
-            const color = DEPARTMENT_COLORS[roomIndex % DEPARTMENT_COLORS.length];
-            const isMeeting = room.name.toLowerCase().includes("meeting") || room.name.toLowerCase().includes("rapat");
-            return (
-              <article key={room.id} className={`office-studio-zone office-studio-zone--${color} ${isMeeting ? "office-studio-zone--meeting" : ""}`} style={{ "--zone-delay": `${roomIndex * 70}ms` } as CSSProperties}>
-                <div className="office-studio-zone-label">
-                  <span className="office-studio-zone-icon">{isMeeting ? <Video /> : <Monitor />}</span>
-                  <div><h3>{room.name}</h3><small>{roomActive} aktif · {room.members.length} staf</small></div>
-                  <span className="office-studio-zone-indicator" />
-                </div>
-                {room.description ? <p className="office-studio-zone-description">{room.description}</p> : null}
-                <div className="office-studio-desks">
-                  {roomMembers.length === 0 ? <p className="office-studio-zone-empty">{filter === "active" ? "Menunggu tugas baru" : "Belum ada staf di area ini"}</p> : roomMembers.map((agent, agentIndex) => {
-                    const moving = isMoving(agent);
-                    const kind = agent.status === "IN_MEETING" ? "meeting" : ["PLANNING", "REVIEWING", "REVISING"].includes(agent.status) ? "think" : "work";
-                    const task = agent.current_task_id ? taskById.get(agent.current_task_id) : undefined;
-                    const status = emergencyStop && agent.is_active ? "PAUSED" : agent.is_active ? agent.status : "IDLE";
-                    return (
-                      <div key={agent.id} className={`office-studio-desk ${moving ? `office-studio-desk--${kind}` : "office-studio-desk--idle"}`} style={{ "--desk-delay": `${(agentIndex % 6) * 150}ms` } as CSSProperties} title={`${agent.name} · ${STATUS_LABEL[status] ?? status}${task ? ` · ${task.title}` : ""}`}>
-                        <div className="office-studio-person"><AgentAvatar name={agent.name} active={moving} size="sm" /><span className="office-studio-person-arm" /></div>
-                        <div className="office-studio-desk-surface"><span className="office-studio-monitor"><i /><i /><i /></span><span className="office-studio-keyboard" /></div>
-                        <div className="office-studio-desk-name"><strong>{agent.name}</strong><small>{moving ? STATUS_LABEL[status] ?? status : "Standby"}</small></div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </article>
-            );
-          })}
-          <div className="office-studio-collab-zone"><Coffee /><div><strong>Area Coffee & Briefing</strong><span>Ruang santai dan kolaborasi</span></div><span className="office-studio-collab-cups">☕ ☕</span></div>
+        <div className="office-immersive-floor">
+          <div className="office-immersive-floor-grid" aria-hidden="true" />
+          <div className="office-immersive-scene-label">
+            <span><Sparkles /> VIRTUAL OFFICE · LIVE WORKSPACE</span>
+            <p>Studio kreatif AI — suasana kantor tetap hadir saat tim standby.</p>
+          </div>
+
+          <div className="office-immersive-furnishing office-immersive-furnishing--plant plant-a" aria-hidden="true"><Leaf /></div>
+          <div className="office-immersive-furnishing office-immersive-furnishing--plant plant-b" aria-hidden="true"><Leaf /></div>
+          <div className="office-immersive-furnishing office-immersive-furnishing--reception" aria-hidden="true"><span>G</span><strong>GESIT<br />STUDIO</strong></div>
+          <div className="office-immersive-furnishing office-immersive-furnishing--meeting" aria-hidden="true"><Video /><span>MEETING ROOM</span><i /><i /><i /><i /></div>
+          <div className="office-immersive-furnishing office-immersive-furnishing--lounge" aria-hidden="true"><Armchair /><Coffee /><span>LOUNGE & COFFEE</span></div>
+
+          <div className="office-immersive-rooms">
+            {rooms.map((room, roomIndex) => {
+              const roomMembers = room.members.filter((agent) => filter === "all" || (filter === "active" ? isMoving(agent) : !isMoving(agent)));
+              const roomActive = room.members.filter(isMoving).length;
+              const color = ROOM_COLORS[roomIndex % ROOM_COLORS.length];
+              const isMeeting = /meeting|rapat/i.test(room.name);
+              return (
+                <article key={room.id} className={`office-immersive-room office-immersive-room--${color}`} style={{ "--room-delay": `${roomIndex * 55}ms` } as CSSProperties}>
+                  <div className="office-immersive-room-wall" aria-hidden="true" />
+                  <div className="office-immersive-room-heading">
+                    <span className="office-immersive-room-icon">{isMeeting ? <Video /> : <Monitor />}</span>
+                    <div><h3>{room.name}</h3><small>{roomActive} aktif · {room.members.length} staf</small></div>
+                    <span className="office-immersive-room-light" />
+                  </div>
+                  {room.description ? <p className="office-immersive-room-description">{room.description}</p> : null}
+                  <div className="office-immersive-desks">
+                    {roomMembers.length === 0 ? <p className="office-immersive-empty">{filter === "active" ? "Menunggu tugas masuk" : "Area siap digunakan"}</p> : roomMembers.map((agent, agentIndex) => {
+                      const moving = isMoving(agent);
+                      const kind = agent.status === "IN_MEETING" ? "meeting" : ["PLANNING", "REVIEWING", "REVISING"].includes(agent.status) ? "think" : "work";
+                      const task = agent.current_task_id ? taskById.get(agent.current_task_id) : undefined;
+                      const status = emergencyStop && agent.is_active ? "PAUSED" : agent.is_active ? agent.status : "IDLE";
+                      return (
+                        <div key={agent.id} className={`office-immersive-workstation ${moving ? `is-${kind}` : "is-idle"}`} style={{ "--motion-delay": `${(agentIndex % 7) * 130}ms` } as CSSProperties} title={`${agent.name} · ${STATUS_LABEL[status] ?? status}${task ? ` · ${task.title}` : ""}`}>
+                          <div className="office-immersive-avatar"><AgentAvatar name={agent.name} active={moving} size="sm" /><span className="office-immersive-arm" /></div>
+                          <div className="office-immersive-desk"><span className="office-immersive-screen"><i /><i /><i /></span><span className="office-immersive-keyboard" /><span className="office-immersive-desk-leg" /></div>
+                          <div className="office-immersive-agent-label"><strong>{agent.name}</strong><small>{moving ? STATUS_LABEL[status] ?? status : "Standby"}</small></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="office-immersive-floor-edge" aria-hidden="true" />
         </div>
-        <div className="office-studio-floor-footer"><span><BriefcaseBusiness /> Ruang kerja digital</span><span>{shownCount} dari {agents.length} staf ditampilkan</span></div>
       </div>
 
-      <div className="office-studio-controls">
-        <div className="office-live-legend"><Activity /> Animasi kerja mengikuti status aktual; ambience kantor tetap berjalan saat standby.</div>
+      <div className="office-immersive-toolbar">
+        <div className="office-immersive-legend"><Activity /> <span>Gerakan kerja mengikuti status aktual. Animasi ambience tetap aktif saat idle.</span></div>
         <div className="office-live-filters" role="group" aria-label="Filter staf">
-          {([{ id: "all", label: "Semua" }, { id: "active", label: "Aktif" }, { id: "idle", label: "Idle" }] as const).map((item) => (
+          {([{ id: "all", label: "Semua" }, { id: "active", label: "Aktif" }, { id: "idle", label: "Standby" }] as const).map((item) => (
             <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? "is-selected" : ""} onClick={() => setFilter(item.id)}>{item.label}</button>
           ))}
         </div>
       </div>
-
-      <div className="office-studio-metrics">
+      <div className="office-immersive-stats">
         <div><UsersRound /><strong>{agents.length}</strong><span>Anggota Tim</span></div>
         <div><CheckCircle2 /><strong>{activeTasks}</strong><span>Tugas Berjalan</span></div>
         <div><CalendarDays /><strong>{reviewTasks}</strong><span>Menunggu Review</span></div>
         <div><Zap /><strong>{queuedTasks}</strong><span>Antrean Tugas</span></div>
-        <div><Sparkles /><strong>AI</strong><span>Virtual Workspace</span></div>
+        <div><PanelsTopLeft /><strong>AI</strong><span>Virtual Workspace</span></div>
       </div>
-      {emergencyStop ? <p className="office-live-notice">Emergency Stop aktif. Animasi kerja dihentikan; suasana kantor tetap dalam mode standby.</p> : null}
+      {emergencyStop ? <p className="office-live-notice">Emergency Stop aktif. Animasi kerja dihentikan; ambience kantor tetap berjalan dalam mode standby.</p> : null}
     </section>
   );
 }
