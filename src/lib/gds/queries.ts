@@ -3,11 +3,11 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { witaMonthStart } from "./logic";
 
-async function must<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
+async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<NonNullable<T>> {
   const { data, error } = await p;
   if (error) throw new Error(error.message);
   if (data === null) throw new Error("Data tidak ditemukan");
-  return data;
+  return data as NonNullable<T>;
 }
 
 export const LIVE_MS = 5000;

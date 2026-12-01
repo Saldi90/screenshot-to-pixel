@@ -5,6 +5,7 @@ import {
   Activity,
   BookOpen,
   Bot,
+  Building2,
   CheckSquare,
   Cog,
   Command,
@@ -58,6 +59,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 const nav = [
   { to: "/dashboard", label: "Executive Dashboard", icon: LayoutDashboard },
+  { to: "/office", label: "Kantor Virtual AI", icon: Building2 },
   { to: "/command", label: "Owner Command Center", icon: Command },
   { to: "/organization", label: "Struktur Organisasi", icon: Network },
   { to: "/employees", label: "Karyawan AI", icon: Bot },

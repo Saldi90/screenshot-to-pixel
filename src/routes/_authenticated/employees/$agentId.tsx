@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/employees/$agentId")({
       <Link to="/employees" className="text-sm text-primary hover:underline">Kembali ke daftar</Link>
     </div>
   ),
-  errorComponent: ({ error }: ErrorComponentProps) => <div className="p-8 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }: ErrorComponentProps) => <div className="p-8 text-destructive">{error instanceof Error ? error.message : "Profil karyawan gagal dimuat."}</div>,
   component: AgentDetail,
 });
 

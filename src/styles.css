@@ -194,3 +194,44 @@
 @utility shadow-glow {
   box-shadow: var(--shadow-glow);
 }
+
+@keyframes office-focus-motion {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes office-think-motion {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-4deg) translateY(-2px); }
+}
+
+@keyframes office-meeting-motion {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.04); }
+}
+
+.office-worker--focus .office-avatar-motion,
+.office-scene-avatar--focus {
+  animation: office-focus-motion 1.7s ease-in-out infinite;
+}
+
+.office-worker--think .office-avatar-motion,
+.office-scene-avatar--think {
+  animation: office-think-motion 2.4s ease-in-out infinite;
+}
+
+.office-worker--meeting .office-avatar-motion,
+.office-scene-avatar--meeting {
+  animation: office-meeting-motion 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-worker--focus .office-avatar-motion,
+  .office-worker--think .office-avatar-motion,
+  .office-worker--meeting .office-avatar-motion,
+  .office-scene-avatar--focus,
+  .office-scene-avatar--think,
+  .office-scene-avatar--meeting {
+    animation: none;
+  }
+}

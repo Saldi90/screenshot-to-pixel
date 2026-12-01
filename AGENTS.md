@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Gesit Digital Studio implementation rules
+
+- The `/office` view derives employee activity from persisted agent and task records; animate only recorded active work states so idle activity is never fabricated.
+- Recurring work enters through the authenticated `/api/public/worker/tick` route; preserve its database lease and bounded processing so scheduled runs remain safe.

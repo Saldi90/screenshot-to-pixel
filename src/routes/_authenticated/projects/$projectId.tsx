@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/projects/$projectId")({
       <Link to="/projects" className="text-sm text-primary hover:underline">Kembali ke proyek</Link>
     </div>
   ),
-  errorComponent: ({ error }: ErrorComponentProps) => <div className="p-8 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }: ErrorComponentProps) => <div className="p-8 text-destructive">{error instanceof Error ? error.message : "Detail proyek gagal dimuat."}</div>,
   component: ProjectDetail,
 });
 

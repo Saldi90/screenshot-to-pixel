@@ -26,8 +26,6 @@ async function consume(stream: AsyncIterable<ResponsesEvent> & { runId?: string 
         inputTokens = usage.input_tokens;
         outputTokens = usage.output_tokens;
       }
-    } else if (ev.type === "response.failed") {
-      throw new Error(ev.response.error?.message ?? "Model gagal menghasilkan jawaban.");
     }
   }
   return { text, refusal, inputTokens, outputTokens, runId: stream.runId ?? null };
