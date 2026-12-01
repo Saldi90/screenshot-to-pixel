@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Activity, Coffee, Monitor, UsersRound, Video } from "lucide-react";
 import { AgentAvatar } from "@/components/gds/agent-avatar";
 import officeImage from "@/assets/gds-office.jpg";
@@ -96,7 +96,7 @@ export function VirtualOfficeScene({
             const members = room.members.filter((agent) => filter === "all" || (filter === "active" ? isMoving(agent) : !isMoving(agent)));
             const roomActive = room.members.filter(isMoving).length;
             return (
-              <article className="office-live-room" key={room.id} style={{ "--room-delay": `${roomIndex * 90}ms` } as React.CSSProperties}>
+              <article className="office-live-room" key={room.id} style={{ "--room-delay": `${roomIndex * 90}ms` } as CSSProperties}>
                 <header className="office-live-room-header">
                   <span className="office-live-room-icon"><Icon className="size-4" /></span>
                   <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function VirtualOfficeScene({
                         <div
                           key={agent.id}
                           className={`office-live-worker ${moving ? `office-live-worker--active office-live-worker--${kind}` : "office-live-worker--still"}`}
-                          style={{ "--worker-delay": `${(agentIndex % 7) * 130}ms` } as React.CSSProperties}
+                          style={{ "--worker-delay": `${(agentIndex % 7) * 130}ms` } as CSSProperties}
                           title={`${agent.name} — ${STATUS_LABEL[status] ?? status}`}
                         >
                           <div className="office-live-person">
