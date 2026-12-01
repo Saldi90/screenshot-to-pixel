@@ -114,8 +114,27 @@ export function VirtualOfficeScene({
                       const status = emergencyStop && agent.is_active ? "PAUSED" : agent.is_active ? agent.status : "IDLE";
                       return (
                         <div key={agent.id} className={`office-immersive-workstation ${moving ? `is-${kind}` : "is-idle"}`} style={{ "--motion-delay": `${(agentIndex % 7) * 130}ms` } as CSSProperties} title={`${agent.name} · ${STATUS_LABEL[status] ?? status}${task ? ` · ${task.title}` : ""}`}>
-                          <div className="office-immersive-avatar"><AgentAvatar name={agent.name} active={moving} size="sm" /><span className="office-immersive-arm" /></div>
-                          <div className="office-immersive-desk"><span className="office-immersive-screen"><i /><i /><i /></span><span className="office-immersive-keyboard" /><span className="office-immersive-desk-leg" /></div>
+                          <div className="office-person-seat" aria-hidden="true">
+                            <span className="office-chair-back" />
+                            <span className="office-chair-seat" />
+                            <span className="office-chair-base" />
+                          </div>
+                          <div className="office-person-figure" aria-hidden="true">
+                            <span className="office-person-hair" />
+                            <span className="office-person-head" />
+                            <span className="office-person-neck" />
+                            <span className="office-person-body" />
+                            <span className="office-person-arm office-person-arm--left" />
+                            <span className="office-person-arm office-person-arm--right" />
+                          </div>
+                          <div className="office-immersive-avatar"><AgentAvatar name={agent.name} active={moving} size="sm" /></div>
+                          <div className="office-immersive-desk">
+                            <span className="office-desk-monitor"><span className="office-immersive-screen"><i /><i /><i /></span><i className="office-monitor-stand" /></span>
+                            <span className="office-immersive-keyboard" />
+                            <span className="office-desk-top-edge" />
+                            <span className="office-immersive-desk-leg office-immersive-desk-leg--left" />
+                            <span className="office-immersive-desk-leg office-immersive-desk-leg--right" />
+                          </div>
                           <div className="office-immersive-agent-label"><strong>{agent.name}</strong><small>{moving ? STATUS_LABEL[status] ?? status : "Standby"}</small></div>
                         </div>
                       );
