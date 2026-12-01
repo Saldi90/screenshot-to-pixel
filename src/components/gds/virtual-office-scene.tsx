@@ -86,6 +86,13 @@ export function VirtualOfficeScene({
       <div className="office-live-canvas">
         <img className="office-live-backdrop" src={officeImage} alt="" aria-hidden="true" />
         <div className="office-live-backdrop-wash" />
+        <div className="office-live-ambience" aria-hidden="true">
+          <span className="office-live-ambient-glow office-live-ambient-glow--left" />
+          <span className="office-live-ambient-glow office-live-ambient-glow--right" />
+          <span className="office-live-ambient-beam" />
+          <span className="office-live-ambient-dust office-live-ambient-dust--one" />
+          <span className="office-live-ambient-dust office-live-ambient-dust--two" />
+        </div>
         <div className="office-live-canvas-top">
           <span><UsersRound className="size-4" /> {agents.length} posisi tim</span>
           <span>{shownCount} ditampilkan</span>
@@ -147,7 +154,7 @@ export function VirtualOfficeScene({
         </div>
         <div className="office-live-canvas-footer">
           <span><Coffee className="size-3.5" /> Area kolaborasi</span>
-          <span className="office-live-floor-label">GESIT DIGITAL STUDIO · VIRTUAL FLOOR</span>
+          <span className="office-live-floor-label">{movingCount > 0 ? "WORKSPACE ACTIVE · GESIT DIGITAL STUDIO" : "STANDBY AMBIENCE · GESIT DIGITAL STUDIO"}</span>
         </div>
       </div>
       {emergencyStop ? <p className="office-live-notice">Emergency Stop aktif. Semua animasi kerja dihentikan sampai operasional dibuka kembali.</p> : null}
