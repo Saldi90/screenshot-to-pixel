@@ -113,3 +113,58 @@
 @media(max-width:1050px){.office-immersive-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.office-immersive-stage{min-height:800px}.office-immersive-floor{margin-top:8rem;inset:auto}.office-immersive-furnishing--meeting{top:1%;right:1%}.office-immersive-furnishing--lounge{bottom:1%;right:1%}}
 @media(max-width:640px){.office-immersive-header{align-items:flex-start;padding:.85rem}.office-immersive-live{font-size:.68rem}.office-immersive-stage{min-height:0;padding-bottom:1rem}.office-immersive-floor{position:relative;inset:auto;margin-top:7rem;clip-path:none;padding:.8rem .65rem 1rem}.office-immersive-sky{height:7rem}.office-immersive-window{left:12%}.office-immersive-scene-label{align-items:flex-start;flex-direction:column;gap:.35rem}.office-immersive-rooms{grid-template-columns:1fr;gap:.65rem}.office-immersive-room{padding:.7rem}.office-immersive-furnishing--reception{top:4%;left:2%;width:4rem;height:3rem}.office-immersive-furnishing--meeting{top:3%;right:2%;width:5rem;height:4rem}.office-immersive-furnishing--plant{display:none}.office-immersive-furnishing--lounge{position:relative;bottom:auto;right:auto;width:100%;margin-top:.7rem}.office-immersive-floor-edge{display:none}.office-immersive-toolbar{padding:.75rem}.office-immersive-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:.75rem}.office-immersive-stats > div:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.office-immersive *, .office-immersive *::before,.office-immersive *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Full-room composition: department zones become open areas on one shared studio floor. */
+.office-immersive { border-radius: 1.25rem; background: #f8f1ff; }
+.office-immersive-stage { min-height: 0; background: linear-gradient(180deg,#dbeafa 0%,#edf0fb 22%,#f4e8f7 40%,#f9e8dc 100%); }
+.office-immersive-sky { height: 15rem; background:linear-gradient(110deg,#e8f5ff,#f3eaff 55%,#fff1e7); }
+.office-immersive-window { left:18%; right:0; border-left-width:12px; border-right-width:12px; opacity:.95; }
+.office-immersive-sunlight { opacity:.48; }
+.office-immersive-floor { margin-top: 9rem; padding: 1.5rem 1.25rem 2.5rem; clip-path: polygon(0 0,100% 0,100% 97%,50% 100%,0 97%); background:
+  radial-gradient(ellipse at 18% 20%,#fff9 0,transparent 32%),
+  radial-gradient(ellipse at 80% 14%,#fff8 0,transparent 28%),
+  linear-gradient(145deg,#f8f0ff 0%,#fff0e4 48%,#ece5ff 100%); }
+.office-immersive-floor-grid { opacity:.42; background-size:72px 72px; }
+.office-immersive-scene-label { padding: .6rem .8rem; margin-bottom:1rem; border-bottom:1px solid #b9a6d55c; }
+.office-immersive-rooms { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem 1.1rem; }
+.office-immersive-room { overflow:visible; padding: .85rem .8rem 1rem; border:0; border-radius:.15rem; background:linear-gradient(145deg,#ffffff35,#e7dff425); box-shadow:inset 1px 0 #ffffffb8,inset -1px 0 #ffffff7a,0 7px 12px #6b4a8a0b; backdrop-filter:none; }
+.office-immersive-room::before { top:0; height:.18rem; opacity:.75; }
+.office-immersive-room::after { display:none; }
+.office-immersive-room-wall { width:34%; height:2.5rem; opacity:.7; }
+.office-immersive-room-heading { padding:.15rem .2rem .55rem; border-bottom:1px solid #ffffffb5; }
+.office-immersive-room-heading h3 { font-size:.85rem; }
+.office-immersive-room-heading small { font-size:.65rem; }
+.office-immersive-room-description { margin:.45rem .2rem .1rem; font-size:.67rem; }
+.office-immersive-desks { gap:.8rem .6rem; margin-top:.8rem; }
+.office-immersive-workstation { min-height:5.2rem; align-items:flex-start; gap:.25rem; padding:.35rem .2rem .5rem; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.office-immersive-workstation:hover { transform:translateY(-2px); box-shadow:none; }
+.office-immersive-avatar { margin-top:.4rem; width:2.35rem; height:2.35rem; border:2px solid #fff; box-shadow:0 4px 10px #42316825; }
+.office-immersive-desk { height:2.65rem; margin-top:.15rem; border-radius:.3rem; background:linear-gradient(180deg,#f0eaf8,#c9c1de); box-shadow:inset 0 1px 0 #fff,0 3px 0 #b8afd3,0 8px 12px #55407818; }
+.office-immersive-screen { width:1.25rem; height:.95rem; }
+.office-immersive-agent-label { left:.3rem; right:.3rem; bottom:.2rem; }
+.office-immersive-agent-label strong { font-size:.62rem; }
+.office-immersive-agent-label small { font-size:.55rem; }
+.office-immersive-furnishing--reception { top:15%; left:1.5%; width:7rem; height:5rem; }
+.office-immersive-furnishing--meeting { top:1%; right:1.5%; width:13%; height:7rem; }
+.office-immersive-furnishing--lounge { bottom:2%; right:1.5%; width:13%; }
+.office-immersive-furnishing--plant.plant-a { top:12%; left:12%; }
+.office-immersive-furnishing--plant.plant-b { top:13%; right:18%; }
+.office-immersive-floor-edge { height:1.8rem; }
+.office-immersive-toolbar { background:linear-gradient(90deg,#fffaff,#fff8f0); }
+@media(max-width:1050px) {
+  .office-immersive-rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .office-immersive-floor { margin-top:8rem; }
+  .office-immersive-furnishing--meeting { top:1%; right:1%; }
+}
+@media(max-width:640px) {
+  .office-immersive-stage { min-height:0; }
+  .office-immersive-floor { margin-top:7rem; padding:.8rem .65rem 1rem; clip-path:none; }
+  .office-immersive-rooms { grid-template-columns:1fr; gap:.75rem; }
+  .office-immersive-room { padding:.65rem .55rem .8rem; }
+  .office-immersive-desks { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .office-immersive-furnishing--reception { top:4%; left:2%; width:4rem; height:3rem; }
+  .office-immersive-furnishing--meeting { top:3%; right:2%; width:5rem; height:4rem; }
+  .office-immersive-furnishing--plant { display:none; }
+  .office-immersive-furnishing--lounge { position:relative; bottom:auto; right:auto; width:100%; margin-top:.7rem; }
+}
